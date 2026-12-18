@@ -42,6 +42,19 @@ LEAD_IN = 0.10
 SAMPLE_RATE = 48000
 
 
+# PyTorch 2.16+ removed torch.jit.script, which curated-transformers imports via Kokoro/misaki.
+# Provide a no-op decorator so importing the G2P stack succeeds on current CPU torch wheels.
+try:
+    import torch as _torch
+    if not hasattr(_torch.jit, "script"):
+        def _noop_torchscript(target=None, *args, **kwargs):
+            if target is None:
+                return lambda obj: obj
+            return target
+        _torch.jit.script = _noop_torchscript
+except Exception:
+    pass
+
 def run(cmd: list[str], cwd: Path | None = None, capture: bool = False, check: bool = True):
     result = subprocess.run(
         cmd,
