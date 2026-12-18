@@ -791,7 +791,7 @@ def build_master_audio(
     mix_peak = float(np.max(np.abs(mix))) if mix.size else 0.0
     if mix_peak > 0.98:
         mix = mix * (0.98 / mix_peak)
-    stereo = np.repeat(mix[:, None], 2, axis=1).astype(np.float32)
+    stereo = mix.astype(np.float32)
     sf.write(str(path), stereo, SAMPLE_RATE, subtype="PCM_16")
 
 
