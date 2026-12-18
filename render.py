@@ -55,6 +55,7 @@ try:
 except Exception:
     pass
 
+
 def run(cmd: list[str], cwd: Path | None = None, capture: bool = False, check: bool = True):
     result = subprocess.run(
         cmd,
@@ -870,19 +871,7 @@ def verify_output(path: Path) -> dict:
     return summary
 
 
-def send_callback(video_path: Path, title: str, topic: str, test_callback_url: str = "") -> None:
-    if test_callback_url:
-        with open(video_path, "rb") as video:
-            response = requests.post(
-                test_callback_url,
-                data={"title": title, "topic": topic},
-                files={"video": ("short.mp4", video, "video/mp4")},
-                timeout=300,
-            )
-        if response.status_code >= 300:
-            raise RuntimeError(f"n8n test callback failed with HTTP {response.status_code}")
-        print("Video sent successfully to n8n test callback")
-        return
+def send_callback(video_path: Path, title: str, topic: str) -> None:
     callback_url = os.environ.get("N8N_CALLBACK_URL", "").strip()
     callback_token = os.environ.get("N8N_CALLBACK_TOKEN", "").strip()
     if not callback_url or not callback_token:
@@ -981,7 +970,7 @@ def main() -> None:
             print("Callback skipped (manual test render mode)")
             return
 
-        send_callback(final_video, title, topic, str(payload.get("test_callback_url") or "").strip())
+        send_callback(final_video, title, topic)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
