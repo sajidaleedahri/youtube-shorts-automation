@@ -1,5 +1,4 @@
-
 kokoro>=0.9.4
-soundfile
-numpy
-requests
+soundfile>=0.12.1
+numpy>=1.26,<3
+requests>=2.31
